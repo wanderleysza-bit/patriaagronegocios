@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestão de Projetos — Webinários Semanais</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: #1A1A2E; color: #fff; padding: 0; min-height: 100vh; }
+
+  /* ── Toolbar ── */
+  .toolbar { background: #16213E; padding: 14px 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; border-bottom: 2px solid #0F3460; position: sticky; top: 0; z-index: 50; }
+  .toolbar h1 { font-size: 18px; color: #fff; margin-right: auto; }
+  .toolbar button { background: #0F3460; color: #fff; border: 1px solid #1a5276; padding: 7px 14px; border-radius: 6px; font-size: 12px; cursor: pointer; transition: background 0.2s; }
+  .toolbar button:hover { background: #1a5276; }
+  .toolbar button.accent { background: #E94560; border-color: #E94560; }
+  .toolbar button.accent:hover { background: #c33b52; }
+
+  /* ── Main Tabs ── */
+  .main-tabs { display: flex; background: #16213E; border-bottom: 1px solid #2a2a4a; padding: 0 24px; position: sticky; top: 56px; z-index: 49; }
+  .main-tab { padding: 12px 20px; font-size: 13px; font-weight: bold; color: #8888aa; cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s; position: relative; }
+  .main-tab:hover { color: #ccc; background: rgba(255,255,255,0.03); }
+  .main-tab.active { color: #fff; border-bottom-color: #E94560; }
+  .main-tab .tab-badge { display: inline-block; background: #2a2a4a; color: #8888aa; font-size: 10px; padding: 1px 6px; border-radius: 8px; margin-left: 6px; font-weight: normal; }
+  .main-tab.active .tab-badge { background: #E94560; color: #fff; }
+  .tab-sprint-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+
+  .content { padding: 20px 24px 40px; }
+
+  /* ── Legend ── */
+  .legend { display: flex; gap: 20px; margin-bottom: 16px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #ccc; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 3px; }
+
+  /* ── Filter bar ── */
+  .filter-bar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+  .filter-bar select, .filter-bar input { background: #16213E; color: #ccc; border: 1px solid #2a2a4a; padding: 6px 10px; border-radius: 6px; font-size: 12px; }
+  .filter-bar input { width: 200px; }
+
+  /* ── Progress bar ── */
+  .progress-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .progress-bar { flex: 1; height: 8px; background: #2a2a4a; border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #E94560, #5B8DEF); border-radius: 4px; transition: width 0.3s; }
+  .progress-text { font-size: 12px; color: #8888aa; min-width: 40px; }
+
+  /* ── View panels ── */
+  .view-panel { display: none; }
+  .view-panel.active { display: block; }
+
+  /* ═══════════════════════════════════════ */
+  /*  GANTT TIMELINE STYLES                 */
+  /* ═══════════════════════════════════════ */
+  .timeline-wrap { position: relative; overflow-x: auto; padding-bottom: 20px; }
+  .timeline { position: relative; min-width: 1200px; }
+  .day-header { display: flex; margin-left: 300px; margin-bottom: 8px; }
+  .day-col { flex: 1; text-align: center; font-size: 10px; color: #8888aa; border-left: 1px solid #2a2a4a; padding: 4px 0; }
+  .day-col.sprint-start { color: #E94560; font-weight: bold; }
+  .sprint-labels { display: flex; margin-left: 300px; margin-bottom: 4px; }
+  .sprint-block { text-align: center; font-size: 11px; font-weight: bold; padding: 3px 0; border-radius: 4px; }
+  .section-row { margin: 14px 0 6px 0; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+  .section-row span { font-size: 11px; color: #E94560; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid #2a2a4a; display: block; padding-bottom: 4px; flex: 1; }
+  .section-toggle { font-size: 14px; color: #E94560; width: 20px; text-align: center; user-select: none; }
+  .task-row { display: flex; align-items: center; margin-bottom: 8px; position: relative; }
+  .task-label { width: 300px; min-width: 300px; padding-right: 16px; font-size: 12px; line-height: 1.35; color: #ddd; }
+  .task-label .area-tag { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 10px; margin-top: 3px; font-weight: bold; }
+  .task-label .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  .task-grid { flex: 1; position: relative; display: flex; height: 32px; }
+  .grid-cell { flex: 1; border-left: 1px solid #2a2a4a; }
+  .grid-cell.weekend { background: rgba(255,255,255,0.02); }
+  .bar-container { position: absolute; top: 3px; height: 26px; border-radius: 6px; display: flex; align-items: center; padding: 0 8px; font-size: 10px; font-weight: bold; color: #fff; cursor: grab; transition: filter 0.15s; white-space: nowrap; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.4); user-select: none; }
+  .bar-container:hover { filter: brightness(1.2); transform: translateY(-1px); }
+  .bar-container.dragging { cursor: grabbing; opacity: 0.85; z-index: 10; }
+  .bar-handle { position: absolute; top: 0; width: 8px; height: 100%; cursor: col-resize; z-index: 2; }
+  .bar-handle.left { left: 0; border-radius: 6px 0 0 6px; }
+  .bar-handle.right { right: 0; border-radius: 0 6px 6px 0; }
+  .bar-handle:hover { background: rgba(255,255,255,0.15); }
+  .task-area-wrap { position: relative; }
+  svg.arrows { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 5; }
+  .tooltip { position: fixed; background: #0F3460; border: 1px solid #E94560; border-radius: 8px; padding: 12px 16px; font-size: 12px; pointer-events: none; opacity: 0; transition: opacity 0.15s; z-index: 100; max-width: 280px; line-height: 1.6; }
+  .tooltip.visible { opacity: 1; }
+  .tooltip strong { color: #E94560; display: block; margin-bottom: 4px; }
+  .tooltip .dep-line { color: #aaa; font-size: 11px; margin-top: 6px; }
+  .tooltip .dep-line span { color: #fff; }
+
+  /* ═══════════════════════════════════════ */
+  /*  BOARD / MONDAY-STYLE STYLES           */
+  /* ═══════════════════════════════════════ */
+  .board-stats { display: flex; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+  .stat-card { background: #16213E; border: 1px solid #2a2a4a; border-radius: 10px; padding: 16px 20px; min-width: 140px; flex: 1; }
+  .stat-card .stat-value { font-size: 28px; font-weight: bold; }
+  .stat-card .stat-label { font-size: 11px; color: #8888aa; margin-top: 4px; }
+  .stat-card .stat-bar { height: 4px; background: #2a2a4a; border-radius: 2px; margin-top: 8px; overflow: hidden; }
+  .stat-card .stat-bar-fill { height: 100%; border-radius: 2px; }
+
+  /* Board table */
+  .board-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+  .board-table th { background: #16213E; color: #8888aa; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; padding: 10px 12px; text-align: left; border-bottom: 2px solid #2a2a4a; position: sticky; top: 105px; z-index: 10; }
+  .board-table th:first-child { border-radius: 8px 0 0 0; }
+  .board-table th:last-child { border-radius: 0 8px 0 0; }
+  .board-group-header td { padding: 14px 12px 8px; font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; border-bottom: 1px solid #2a2a4a; }
+  .board-group-header:hover td { background: rgba(255,255,255,0.02); }
+  .board-table td { padding: 10px 12px; border-bottom: 1px solid #1f1f3a; font-size: 13px; vertical-align: middle; }
+  .board-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .board-table tr { transition: background 0.15s; }
+
+  /* Status pill */
+  .status-pill { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: bold; cursor: pointer; transition: all 0.15s; min-width: 100px; justify-content: center; }
+  .status-pill:hover { filter: brightness(1.2); transform: scale(1.03); }
+  .status-pending { background: #3a3a5a; color: #8888aa; }
+  .status-in_progress { background: rgba(243,156,18,0.2); color: #F39C12; }
+  .status-done { background: rgba(46,204,113,0.2); color: #2ECC71; }
+
+  /* Area pill (board) */
+  .area-pill { display: inline-block; font-size: 11px; padding: 3px 10px; border-radius: 12px; font-weight: bold; }
+
+  /* Date cell */
+  .date-cell { font-size: 12px; color: #ccc; white-space: nowrap; }
+
+  /* Owner cell */
+  .owner-cell { font-size: 12px; color: #aaa; cursor: pointer; min-width: 80px; }
+  .owner-cell:hover { color: #fff; }
+  .owner-cell.empty { color: #555; font-style: italic; }
+
+  /* Dependencies mini-tags */
+  .dep-tags { display: flex; flex-wrap: wrap; gap: 3px; }
+  .dep-tag { font-size: 9px; background: #2a2a4a; color: #8888aa; padding: 1px 5px; border-radius: 6px; }
+
+  /* Description preview */
+  .desc-preview { font-size: 11px; color: #666; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Clickable task name */
+  .task-name-cell { cursor: pointer; font-weight: 500; }
+  .task-name-cell:hover { color: #E94560; }
+
+  /* ═══════════════════════════════════════ */
+  /*  EDIT MODAL                            */
+  /* ═══════════════════════════════════════ */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 200; align-items: center; justify-content: center; }
+  .modal-overlay.active { display: flex; }
+  .modal { background: #16213E; border: 1px solid #0F3460; border-radius: 12px; padding: 24px; width: 420px; max-width: 95vw; }
+  .modal h2 { font-size: 16px; color: #E94560; margin-bottom: 16px; }
+  .modal label { display: block; font-size: 12px; color: #aaa; margin-bottom: 4px; margin-top: 12px; }
+  .modal input, .modal select, .modal textarea { width: 100%; background: #1A1A2E; color: #fff; border: 1px solid #2a2a4a; padding: 8px 10px; border-radius: 6px; font-size: 13px; }
+  .modal textarea { height: 60px; resize: vertical; }
+  .modal-buttons { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+  .modal-buttons button { padding: 8px 18px; border-radius: 6px; font-size: 13px; cursor: pointer; border: none; }
+  .btn-save { background: #E94560; color: #fff; }
+  .btn-cancel { background: #2a2a4a; color: #ccc; }
+  .btn-delete { background: #8B0000; color: #fff; margin-right: auto; }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <h1>Webinário — Gestão Completa</h1>
+  <button onclick="openAddTask()">+ Nova Tarefa</button>
+  <button onclick="expandAll()">▼ Expandir</button>
+  <button onclick="collapseAll()">▲ Recolher</button>
+  <button class="accent" onclick="exportJSON()">⬇ Exportar</button>
+  <button onclick="importJSON()">⬆ Importar</button>
+</div>
+
+<!-- ═══ MAIN TABS ═══ -->
+<div class="main-tabs" id="mainTabs">
+  <div class="main-tab active" data-view="gantt" onclick="switchView('gantt')">
+    📊 Timeline Gantt <span class="tab-badge" id="badgeAll">0</span>
+  </div>
+  <div class="main-tab" data-view="sprint1" onclick="switchView('sprint1')">
+    <span class="tab-sprint-dot" style="background:#E94560"></span>Sprint 1 — Planejamento <span class="tab-badge" id="badgeS1">0</span>
+  </div>
+  <div class="main-tab" data-view="sprint2" onclick="switchView('sprint2')">
+    <span class="tab-sprint-dot" style="background:#5B8DEF"></span>Sprint 2 — Produção <span class="tab-badge" id="badgeS2">0</span>
+  </div>
+  <div class="main-tab" data-view="sprint3" onclick="switchView('sprint3')">
+    <span class="tab-sprint-dot" style="background:#2ECC71"></span>Sprint 3 — Execução <span class="tab-badge" id="badgeS3">0</span>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ═══ GANTT VIEW ═══ -->
+<div class="view-panel active" id="viewGantt">
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <span class="progress-text" id="progressText">0%</span>
+  </div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#E94560"></div> Estratégia</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#5B8DEF"></div> Copy</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#2ECC71"></div> Design</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#F39C12"></div> Implementação</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#9B59B6"></div> Revisão</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#1ABC9C"></div> Tráfego</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#E67E22"></div> Técnico</div>
+    <div class="legend-item"><div style="width:12px;height:12px;border-left:2px dashed #E94560;"></div> Dependência</div>
+  </div>
+  <div class="filter-bar">
+    <input type="text" id="searchInput" placeholder="Buscar tarefa..." oninput="renderGantt()">
+    <select id="filterArea" onchange="renderGantt()"><option value="">Todas as áreas</option></select>
+    <select id="filterSprint" onchange="renderGantt()">
+      <option value="">Todos os sprints</option>
+      <option value="1">Sprint 1</option><option value="2">Sprint 2</option><option value="3">Sprint 3</option>
+    </select>
+    <select id="filterStatus" onchange="renderGantt()">
+      <option value="">Todos os status</option>
+      <option value="pending">Pendente</option><option value="in_progress">Em andamento</option><option value="done">Feito</option>
+    </select>
+  </div>
+  <div class="timeline-wrap">
+    <div class="timeline" id="timeline">
+      <div class="sprint-labels">
+        <div class="sprint-block" style="flex:7;background:rgba(233,69,96,0.12);color:#E94560;margin-right:4px;">S-3 Planejamento</div>
+        <div class="sprint-block" style="flex:7;background:rgba(91,141,239,0.12);color:#5B8DEF;margin-right:4px;">S-2 Produção</div>
+        <div class="sprint-block" style="flex:7;background:rgba(46,204,113,0.12);color:#2ECC71;">S-1 Execução</div>
+      </div>
+      <div class="day-header" id="dayHeader"></div>
+      <div class="task-area-wrap">
+        <div id="taskRows"></div>
+        <svg class="arrows" id="arrowSvg"></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SPRINT BOARD VIEWS ═══ -->
+<div class="view-panel" id="viewSprint1"></div>
+<div class="view-panel" id="viewSprint2"></div>
+<div class="view-panel" id="viewSprint3"></div>
+
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h2 id="modalTitle">Editar Tarefa</h2>
+    <label>Nome</label>
+    <input type="text" id="editName">
+    <label>Área</label>
+    <select id="editArea">
+      <option value="Estratégia">Estratégia</option><option value="Copy">Copy</option><option value="Design">Design</option>
+      <option value="Implementação">Implementação</option><option value="Revisão">Revisão</option>
+      <option value="Tráfego">Tráfego</option><option value="Técnico">Técnico</option>
+    </select>
+    <div style="display:flex;gap:10px;">
+      <div style="flex:1"><label>Dia Início</label><input type="number" id="editStart" min="1" max="21"></div>
+      <div style="flex:1"><label>Dia Fim</label><input type="number" id="editEnd" min="1" max="21"></div>
+    </div>
+    <label>Sprint</label>
+    <select id="editSprint"><option value="1">Sprint 1</option><option value="2">Sprint 2</option><option value="3">Sprint 3</option></select>
+    <label>Status</label>
+    <select id="editStatus"><option value="pending">Pendente</option><option value="in_progress">Em andamento</option><option value="done">Feito</option></select>
+    <label>Responsável</label>
+    <input type="text" id="editOwner">
+    <label>Descrição</label>
+    <textarea id="editDesc"></textarea>
+    <label>Depende de (IDs separados por vírgula)</label>
+    <input type="text" id="editDeps">
+    <label>Seção</label>
+    <input type="text" id="editSection">
+    <div class="modal-buttons">
+      <button class="btn-delete" id="btnDelete" onclick="deleteTask()">Excluir</button>
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-save" onclick="saveTask()">Salvar</button>
+    </div>
+  </div>
+</div>
+<input type="file" id="fileInput" accept=".json" style="display:none" onchange="handleImport(event)">
+
+<script>
+// ══════════════════════════════════════════
+//  CONFIG & DATA
+// ══════════════════════════════════════════
+const TOTAL_DAYS = 21;
+const DAY_NAMES = ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+const AREA_COLORS = {
+  'Estratégia':'#E94560','Copy':'#5B8DEF','Design':'#2ECC71',
+  'Implementação':'#F39C12','Revisão':'#9B59B6','Tráfego':'#1ABC9C','Técnico':'#E67E22',
+};
+const SPRINT_COLORS = { 1:'#E94560', 2:'#5B8DEF', 3:'#2ECC71' };
+const SPRINT_NAMES = { 1:'Planejamento (S-3)', 2:'Produção (S-2)', 3:'Execução (S-1)' };
+const STATUS_LABELS = { pending:'Pendente', in_progress:'Em andamento', done:'Feito' };
+const STATUS_COLORS = { pending:'#8888aa', in_progress:'#F39C12', done:'#2ECC71' };
+
+let currentView = 'gantt';
+let collapsedSections = {};
+let collapsedBoardSections = {};
+let editingTaskId = null;
+
+let tasks = [
+  // ═══ SPRINT 1 ═══
+  { id:'T001', name:'Briefing da Página de Captura', area:'Estratégia', sprint:1, start:1, end:1, dependsOn:[], section:'Página de Captura', status:'pending', owner:'', desc:'Definir objetivo, público, promessa principal e estrutura da página de captura.' },
+  { id:'T002', name:'Copy da Página de Captura', area:'Copy', sprint:1, start:2, end:3, dependsOn:['T001'], section:'Página de Captura', status:'pending', owner:'', desc:'Headline, subheadline, bullets de benefício, CTA e copy completa.' },
+  { id:'T003', name:'Design da Página de Captura', area:'Design', sprint:1, start:3, end:4, dependsOn:['T002'], section:'Página de Captura', status:'pending', owner:'', desc:'Layout visual com base na copy aprovada.' },
+  { id:'T004', name:'Implementação da Página de Captura', area:'Implementação', sprint:1, start:4, end:5, dependsOn:['T003'], section:'Página de Captura', status:'pending', owner:'', desc:'Construir a página na plataforma.' },
+  { id:'T005', name:'Revisão da Página de Captura', area:'Revisão', sprint:1, start:5, end:5, dependsOn:['T004'], section:'Página de Captura', status:'pending', owner:'', desc:'QA de links, formulário, responsividade e pixel.' },
+  { id:'T006', name:'Briefing da Página de Obrigado', area:'Estratégia', sprint:1, start:1, end:1, dependsOn:[], section:'Página de Obrigado', status:'pending', owner:'', desc:'Definir conteúdo da página de confirmação.' },
+  { id:'T007', name:'Copy da Página de Obrigado', area:'Copy', sprint:1, start:2, end:2, dependsOn:['T006'], section:'Página de Obrigado', status:'pending', owner:'', desc:'Mensagem de confirmação, instruções e CTA.' },
+  { id:'T008', name:'Design da Página de Obrigado', area:'Design', sprint:1, start:3, end:3, dependsOn:['T007'], section:'Página de Obrigado', status:'pending', owner:'', desc:'Layout visual da página de obrigado.' },
+  { id:'T009', name:'Implementação da Página de Obrigado', area:'Implementação', sprint:1, start:4, end:4, dependsOn:['T008'], section:'Página de Obrigado', status:'pending', owner:'', desc:'Construir página na plataforma.' },
+  { id:'T010', name:'Revisão da Página de Obrigado', area:'Revisão', sprint:1, start:5, end:5, dependsOn:['T009'], section:'Página de Obrigado', status:'pending', owner:'', desc:'Testar redirecionamento, links e tracking.' },
+  { id:'T011', name:'Briefing dos E-mails Pré-Evento', area:'Estratégia', sprint:1, start:2, end:2, dependsOn:[], section:'E-mails Pré-Evento', status:'pending', owner:'', desc:'Definir sequência, gatilhos e objetivos.' },
+  { id:'T012', name:'Copy E-mail 1 — Confirmação', area:'Copy', sprint:1, start:3, end:3, dependsOn:['T011'], section:'E-mails Pré-Evento', status:'pending', owner:'', desc:'E-mail de boas-vindas com data/hora e link.' },
+  { id:'T013', name:'Copy E-mail 2 — Aquecimento', area:'Copy', sprint:1, start:3, end:4, dependsOn:['T011'], section:'E-mails Pré-Evento', status:'pending', owner:'', desc:'Conteúdo de valor para gerar expectativa.' },
+  { id:'T014', name:'Copy E-mail 3 — Lembrete (D-1)', area:'Copy', sprint:1, start:4, end:4, dependsOn:['T011'], section:'E-mails Pré-Evento', status:'pending', owner:'', desc:'Lembrete com contagem regressiva.' },
+  { id:'T015', name:'Copy E-mail 4 — Lembrete (Dia)', area:'Copy', sprint:1, start:4, end:5, dependsOn:['T011'], section:'E-mails Pré-Evento', status:'pending', owner:'', desc:'Lembrete no dia do evento com link direto.' },
+  { id:'T016', name:'Implementação E-mails (Automação)', area:'Implementação', sprint:1, start:5, end:6, dependsOn:['T012','T013','T014','T015'], section:'E-mails Pré-Evento', status:'pending', owner:'', desc:'Configurar automação na ferramenta de e-mail.' },
+  { id:'T017', name:'Revisão E-mails Pré-Evento', area:'Revisão', sprint:1, start:6, end:7, dependsOn:['T016'], section:'E-mails Pré-Evento', status:'pending', owner:'', desc:'Testar entrega, links e segmentação.' },
+  { id:'T018', name:'Briefing dos Criativos', area:'Estratégia', sprint:1, start:2, end:2, dependsOn:[], section:'Criativos para Tráfego', status:'pending', owner:'', desc:'Definir formatos, mensagens-chave e público.' },
+  { id:'T019', name:'Copy dos Anúncios (3 variações)', area:'Copy', sprint:1, start:3, end:4, dependsOn:['T018'], section:'Criativos para Tráfego', status:'pending', owner:'', desc:'Texto primário, headline e descrição.' },
+  { id:'T020', name:'Design dos Criativos (Estáticos)', area:'Design', sprint:1, start:4, end:5, dependsOn:['T019'], section:'Criativos para Tráfego', status:'pending', owner:'', desc:'Imagens estáticas para feed e stories.' },
+  { id:'T021', name:'Design dos Criativos (Vídeo)', area:'Design', sprint:1, start:5, end:6, dependsOn:['T019'], section:'Criativos para Tráfego', status:'pending', owner:'', desc:'Vídeos curtos para anúncio (15-30s).' },
+  { id:'T022', name:'Revisão dos Criativos', area:'Revisão', sprint:1, start:6, end:7, dependsOn:['T020','T021'], section:'Criativos para Tráfego', status:'pending', owner:'', desc:'Validar formatos, textos e dimensões.' },
+  { id:'T023', name:'Estrutura de Campanhas', area:'Tráfego', sprint:1, start:5, end:6, dependsOn:['T005'], section:'Tráfego Pago', status:'pending', owner:'', desc:'Criar estrutura no Meta/Google.' },
+  { id:'T024', name:'Pixel e Rastreamento', area:'Técnico', sprint:1, start:5, end:5, dependsOn:['T005'], section:'Tráfego Pago', status:'pending', owner:'', desc:'Configurar pixel e conversões.' },
+  { id:'T025', name:'Subir Anúncios', area:'Tráfego', sprint:1, start:6, end:7, dependsOn:['T022','T023','T024'], section:'Tráfego Pago', status:'pending', owner:'', desc:'Vincular criativos e publicar.' },
+  { id:'T026', name:'Revisão de Tráfego', area:'Revisão', sprint:1, start:7, end:7, dependsOn:['T025'], section:'Tráfego Pago', status:'pending', owner:'', desc:'Validar tracking e orçamento.' },
+  // ═══ SPRINT 2 ═══
+  { id:'T027', name:'Briefing da Apresentação', area:'Estratégia', sprint:2, start:8, end:8, dependsOn:[], section:'Apresentação / Slides', status:'pending', owner:'', desc:'Definir roteiro, blocos e CTA.' },
+  { id:'T028', name:'Roteiro / Script do Webinário', area:'Copy', sprint:2, start:8, end:9, dependsOn:['T027'], section:'Apresentação / Slides', status:'pending', owner:'', desc:'Script completo com introdução, conteúdo e oferta.' },
+  { id:'T029', name:'Copy dos Slides', area:'Copy', sprint:2, start:9, end:10, dependsOn:['T028'], section:'Apresentação / Slides', status:'pending', owner:'', desc:'Textos para cada slide.' },
+  { id:'T030', name:'Design dos Slides', area:'Design', sprint:2, start:10, end:11, dependsOn:['T029'], section:'Apresentação / Slides', status:'pending', owner:'', desc:'Layout visual dos slides.' },
+  { id:'T031', name:'Revisão da Apresentação', area:'Revisão', sprint:2, start:11, end:12, dependsOn:['T030'], section:'Apresentação / Slides', status:'pending', owner:'', desc:'Revisar conteúdo e fluxo.' },
+  { id:'T032', name:'Briefing da Página de Vendas', area:'Estratégia', sprint:2, start:8, end:8, dependsOn:[], section:'Página de Vendas', status:'pending', owner:'', desc:'Definir oferta, bônus, garantia.' },
+  { id:'T033', name:'Copy da Página de Vendas', area:'Copy', sprint:2, start:9, end:10, dependsOn:['T032'], section:'Página de Vendas', status:'pending', owner:'', desc:'Headline, benefícios, prova social, FAQ e CTA.' },
+  { id:'T034', name:'Design da Página de Vendas', area:'Design', sprint:2, start:10, end:11, dependsOn:['T033'], section:'Página de Vendas', status:'pending', owner:'', desc:'Layout visual completo.' },
+  { id:'T035', name:'Implementação da Página de Vendas', area:'Implementação', sprint:2, start:11, end:12, dependsOn:['T034'], section:'Página de Vendas', status:'pending', owner:'', desc:'Construir a página na plataforma.' },
+  { id:'T036', name:'Revisão da Página de Vendas', area:'Revisão', sprint:2, start:12, end:13, dependsOn:['T035'], section:'Página de Vendas', status:'pending', owner:'', desc:'QA de links, checkout, responsividade.' },
+  { id:'T037', name:'Configuração do Produto', area:'Técnico', sprint:2, start:9, end:9, dependsOn:['T032'], section:'Checkout / Oferta', status:'pending', owner:'', desc:'Criar produto na plataforma de pagamento.' },
+  { id:'T038', name:'Configuração do Checkout', area:'Técnico', sprint:2, start:10, end:10, dependsOn:['T037'], section:'Checkout / Oferta', status:'pending', owner:'', desc:'Personalizar checkout com order bump.' },
+  { id:'T039', name:'Página de Obrigado da Compra', area:'Implementação', sprint:2, start:10, end:11, dependsOn:['T038'], section:'Checkout / Oferta', status:'pending', owner:'', desc:'Configurar página pós-compra.' },
+  { id:'T040', name:'Teste Completo de Compra', area:'Revisão', sprint:2, start:11, end:11, dependsOn:['T039'], section:'Checkout / Oferta', status:'pending', owner:'', desc:'Simular compra completa.' },
+  { id:'T041', name:'Briefing dos E-mails Pós-Evento', area:'Estratégia', sprint:2, start:9, end:9, dependsOn:[], section:'E-mails Pós-Evento', status:'pending', owner:'', desc:'Definir sequência de follow-up.' },
+  { id:'T042', name:'Copy E-mail Replay + Oferta', area:'Copy', sprint:2, start:10, end:10, dependsOn:['T041'], section:'E-mails Pós-Evento', status:'pending', owner:'', desc:'E-mail com replay e oferta.' },
+  { id:'T043', name:'Copy E-mail Depoimentos', area:'Copy', sprint:2, start:10, end:11, dependsOn:['T041'], section:'E-mails Pós-Evento', status:'pending', owner:'', desc:'Prova social e resultados.' },
+  { id:'T044', name:'Copy E-mail Escassez', area:'Copy', sprint:2, start:11, end:11, dependsOn:['T041'], section:'E-mails Pós-Evento', status:'pending', owner:'', desc:'Urgência: bônus expirando.' },
+  { id:'T045', name:'Copy E-mail Último Dia', area:'Copy', sprint:2, start:11, end:12, dependsOn:['T041'], section:'E-mails Pós-Evento', status:'pending', owner:'', desc:'E-mail de encerramento.' },
+  { id:'T046', name:'Implementação Automação Pós', area:'Implementação', sprint:2, start:12, end:13, dependsOn:['T042','T043','T044','T045'], section:'E-mails Pós-Evento', status:'pending', owner:'', desc:'Configurar automação pós-evento.' },
+  { id:'T047', name:'Revisão E-mails Pós-Evento', area:'Revisão', sprint:2, start:13, end:14, dependsOn:['T046'], section:'E-mails Pós-Evento', status:'pending', owner:'', desc:'Testar sequência completa.' },
+  { id:'T048', name:'Briefing Remarketing', area:'Estratégia', sprint:2, start:10, end:10, dependsOn:[], section:'Criativos de Remarketing', status:'pending', owner:'', desc:'Definir públicos e abordagem.' },
+  { id:'T049', name:'Copy dos Anúncios de Remarketing', area:'Copy', sprint:2, start:11, end:11, dependsOn:['T048'], section:'Criativos de Remarketing', status:'pending', owner:'', desc:'Textos para remarketing.' },
+  { id:'T050', name:'Design Criativos de Remarketing', area:'Design', sprint:2, start:11, end:12, dependsOn:['T049'], section:'Criativos de Remarketing', status:'pending', owner:'', desc:'Imagens e vídeos.' },
+  { id:'T051', name:'Revisão Remarketing', area:'Revisão', sprint:2, start:12, end:13, dependsOn:['T050'], section:'Criativos de Remarketing', status:'pending', owner:'', desc:'Validar criativos.' },
+  { id:'T052', name:'Briefing de Grupo / Comunidade', area:'Estratégia', sprint:2, start:8, end:8, dependsOn:[], section:'WhatsApp / Comunidade', status:'pending', owner:'', desc:'Definir canal e sequência de mensagens.' },
+  { id:'T053', name:'Copy das Mensagens de Grupo', area:'Copy', sprint:2, start:9, end:10, dependsOn:['T052'], section:'WhatsApp / Comunidade', status:'pending', owner:'', desc:'Mensagens de boas-vindas e lembrete.' },
+  { id:'T054', name:'Criação do Grupo e Automação', area:'Implementação', sprint:2, start:10, end:11, dependsOn:['T053'], section:'WhatsApp / Comunidade', status:'pending', owner:'', desc:'Criar grupo, configurar bot.' },
+  { id:'T055', name:'Revisão do Fluxo de Grupo', area:'Revisão', sprint:2, start:11, end:11, dependsOn:['T054'], section:'WhatsApp / Comunidade', status:'pending', owner:'', desc:'Testar entrada e mensagens.' },
+  // ═══ SPRINT 3 ═══
+  { id:'T056', name:'Checklist Geral de QA', area:'Estratégia', sprint:3, start:15, end:15, dependsOn:[], section:'QA e Teste Geral', status:'pending', owner:'', desc:'Criar checklist completo.' },
+  { id:'T057', name:'Teste Página de Captura (Mobile+Desktop)', area:'Revisão', sprint:3, start:15, end:15, dependsOn:['T056'], section:'QA e Teste Geral', status:'pending', owner:'', desc:'Testar em múltiplos dispositivos.' },
+  { id:'T058', name:'Teste da Página de Vendas', area:'Revisão', sprint:3, start:15, end:16, dependsOn:['T056'], section:'QA e Teste Geral', status:'pending', owner:'', desc:'Verificar CTAs e responsividade.' },
+  { id:'T059', name:'Teste do Checkout Completo', area:'Revisão', sprint:3, start:16, end:16, dependsOn:['T056'], section:'QA e Teste Geral', status:'pending', owner:'', desc:'Compra teste cartão/PIX/boleto.' },
+  { id:'T060', name:'Teste de E-mails (Pré + Pós)', area:'Revisão', sprint:3, start:16, end:16, dependsOn:['T056'], section:'QA e Teste Geral', status:'pending', owner:'', desc:'Verificar entrega e links.' },
+  { id:'T061', name:'Teste dos Anúncios', area:'Revisão', sprint:3, start:16, end:17, dependsOn:['T056'], section:'QA e Teste Geral', status:'pending', owner:'', desc:'Verificar tracking funcionando.' },
+  { id:'T062', name:'Correções Pós-QA', area:'Implementação', sprint:3, start:17, end:17, dependsOn:['T057','T058','T059','T060','T061'], section:'QA e Teste Geral', status:'pending', owner:'', desc:'Corrigir problemas encontrados.' },
+  { id:'T063', name:'Config. Plataforma de Transmissão', area:'Técnico', sprint:3, start:15, end:16, dependsOn:[], section:'Setup Técnico', status:'pending', owner:'', desc:'Configurar Zoom/YouTube Live/StreamYard.' },
+  { id:'T064', name:'Configuração OBS/Cenas', area:'Técnico', sprint:3, start:16, end:17, dependsOn:['T063'], section:'Setup Técnico', status:'pending', owner:'', desc:'Montar cenas com overlays.' },
+  { id:'T065', name:'Teste de Áudio e Vídeo', area:'Técnico', sprint:3, start:17, end:17, dependsOn:['T064'], section:'Setup Técnico', status:'pending', owner:'', desc:'Testar mic, câmera, iluminação.' },
+  { id:'T066', name:'Teste de Internet e Backup', area:'Técnico', sprint:3, start:17, end:18, dependsOn:['T064'], section:'Setup Técnico', status:'pending', owner:'', desc:'Testar velocidade e plano B.' },
+  { id:'T067', name:'Ensaio Geral com Apresentador', area:'Revisão', sprint:3, start:18, end:18, dependsOn:['T065','T066','T031'], section:'Setup Técnico', status:'pending', owner:'', desc:'Simulação completa do evento.' },
+  { id:'T068', name:'Análise de Performance dos Anúncios', area:'Tráfego', sprint:3, start:15, end:16, dependsOn:[], section:'Otimização de Tráfego', status:'pending', owner:'', desc:'Analisar CTR, CPL e CPC.' },
+  { id:'T069', name:'Otimização de Públicos e Lances', area:'Tráfego', sprint:3, start:16, end:17, dependsOn:['T068'], section:'Otimização de Tráfego', status:'pending', owner:'', desc:'Pausar ruins, escalar bons.' },
+  { id:'T070', name:'Novos Criativos (se necessário)', area:'Design', sprint:3, start:17, end:18, dependsOn:['T068'], section:'Otimização de Tráfego', status:'pending', owner:'', desc:'Criar com base nos dados.' },
+  { id:'T071', name:'Campanha de Última Hora', area:'Tráfego', sprint:3, start:18, end:19, dependsOn:['T069'], section:'Otimização de Tráfego', status:'pending', owner:'', desc:'Campanha agressiva pré-evento.' },
+  { id:'T072', name:'Posts de Contagem Regressiva', area:'Copy', sprint:3, start:18, end:19, dependsOn:[], section:'Esquenta — Dia do Evento', status:'pending', owner:'', desc:'Stories e posts.' },
+  { id:'T073', name:'E-mail de Lembrete Final', area:'Copy', sprint:3, start:19, end:19, dependsOn:[], section:'Esquenta — Dia do Evento', status:'pending', owner:'', desc:'E-mail 1h antes.' },
+  { id:'T074', name:'Mensagem no Grupo', area:'Copy', sprint:3, start:19, end:19, dependsOn:[], section:'Esquenta — Dia do Evento', status:'pending', owner:'', desc:'Mensagem com link e motivação.' },
+  { id:'T075', name:'Setup Final — Mic, Câmera, Slides', area:'Técnico', sprint:3, start:19, end:19, dependsOn:['T067'], section:'Esquenta — Dia do Evento', status:'pending', owner:'', desc:'Verificação final 30min antes.' },
+  { id:'T076', name:'Abertura e Aquecimento', area:'Estratégia', sprint:3, start:19, end:19, dependsOn:['T075'], section:'Evento Ao Vivo', status:'pending', owner:'', desc:'Primeiros 10min — interação.' },
+  { id:'T077', name:'Bloco de Conteúdo Principal', area:'Estratégia', sprint:3, start:19, end:19, dependsOn:['T076'], section:'Evento Ao Vivo', status:'pending', owner:'', desc:'Entrega de valor (30-45min).' },
+  { id:'T078', name:'Transição para Oferta', area:'Copy', sprint:3, start:19, end:19, dependsOn:['T077'], section:'Evento Ao Vivo', status:'pending', owner:'', desc:'Ponte conteúdo → pitch.' },
+  { id:'T079', name:'Pitch de Vendas', area:'Estratégia', sprint:3, start:19, end:19, dependsOn:['T078'], section:'Evento Ao Vivo', status:'pending', owner:'', desc:'Oferta com ancoragem e bônus.' },
+  { id:'T080', name:'Q&A e Fechamento', area:'Estratégia', sprint:3, start:19, end:19, dependsOn:['T079'], section:'Evento Ao Vivo', status:'pending', owner:'', desc:'Perguntas e último CTA.' },
+  { id:'T081', name:'Monitoramento do Chat', area:'Técnico', sprint:3, start:19, end:19, dependsOn:['T076'], section:'Evento Ao Vivo', status:'pending', owner:'', desc:'Moderação em tempo real.' },
+  { id:'T082', name:'Enviar E-mail com Replay', area:'Implementação', sprint:3, start:20, end:20, dependsOn:['T080'], section:'Pós-Evento e Follow-up', status:'pending', owner:'', desc:'Disparar replay para inscritos.' },
+  { id:'T083', name:'Ativar Sequência de Pós-Venda', area:'Implementação', sprint:3, start:20, end:20, dependsOn:['T080'], section:'Pós-Evento e Follow-up', status:'pending', owner:'', desc:'Ativar automação pós-evento.' },
+  { id:'T084', name:'Subir Anúncios de Remarketing', area:'Tráfego', sprint:3, start:20, end:20, dependsOn:['T051','T080'], section:'Pós-Evento e Follow-up', status:'pending', owner:'', desc:'Ativar campanhas de remarketing.' },
+  { id:'T085', name:'Mensagens de Follow-up no Grupo', area:'Copy', sprint:3, start:20, end:20, dependsOn:['T080'], section:'Pós-Evento e Follow-up', status:'pending', owner:'', desc:'Replay + depoimentos + CTA.' },
+  { id:'T086', name:'Monitorar Vendas e Ajustar', area:'Estratégia', sprint:3, start:20, end:21, dependsOn:['T083','T084'], section:'Pós-Evento e Follow-up', status:'pending', owner:'', desc:'Acompanhar e ajustar.' },
+  { id:'T087', name:'Fechamento do Carrinho', area:'Implementação', sprint:3, start:21, end:21, dependsOn:['T086'], section:'Pós-Evento e Follow-up', status:'pending', owner:'', desc:'Desativar oferta especial.' },
+  { id:'T088', name:'Coleta de Métricas de Tráfego', area:'Tráfego', sprint:3, start:21, end:21, dependsOn:['T087'], section:'Análise e Retrospectiva', status:'pending', owner:'', desc:'CPL, CPC, CTR, ROAS.' },
+  { id:'T089', name:'Coleta de Métricas do Evento', area:'Estratégia', sprint:3, start:21, end:21, dependsOn:['T087'], section:'Análise e Retrospectiva', status:'pending', owner:'', desc:'Inscritos, presença, pico.' },
+  { id:'T090', name:'Coleta de Métricas de Vendas', area:'Estratégia', sprint:3, start:21, end:21, dependsOn:['T087'], section:'Análise e Retrospectiva', status:'pending', owner:'', desc:'Conversão, ticket, faturamento.' },
+  { id:'T091', name:'Relatório Final', area:'Estratégia', sprint:3, start:21, end:21, dependsOn:['T088','T089','T090'], section:'Análise e Retrospectiva', status:'pending', owner:'', desc:'Documento com KPIs.' },
+  { id:'T092', name:'Reunião de Retrospectiva', area:'Estratégia', sprint:3, start:21, end:21, dependsOn:['T091'], section:'Análise e Retrospectiva', status:'pending', owner:'', desc:'Discussão de aprendizados.' },
+];
+
+// ══════════════════════════════════════════
+//  VIEW SWITCHING
+// ══════════════════════════════════════════
+function switchView(view) {
+  currentView = view;
+  document.querySelectorAll('.main-tab').forEach(t => t.classList.toggle('active', t.dataset.view === view));
+  document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+  if (view === 'gantt') {
+    document.getElementById('viewGantt').classList.add('active');
+    renderGantt();
+  } else {
+    const sprintNum = +view.replace('sprint','');
+    document.getElementById('viewSprint' + sprintNum).classList.add('active');
+    renderBoard(sprintNum);
+  }
+  updateBadges();
+}
+
+function updateBadges() {
+  document.getElementById('badgeAll').textContent = tasks.length;
+  [1,2,3].forEach(s => {
+    const st = tasks.filter(t => t.sprint === s);
+    const done = st.filter(t => t.status === 'done').length;
+    document.getElementById('badgeS'+s).textContent = done + '/' + st.length;
+  });
+}
+
+// ══════════════════════════════════════════
+//  BOARD VIEW (Monday-style)
+// ══════════════════════════════════════════
+function renderBoard(sprintNum) {
+  const container = document.getElementById('viewSprint' + sprintNum);
+  const sprintTasks = tasks.filter(t => t.sprint === sprintNum);
+  const sprintColor = SPRINT_COLORS[sprintNum];
+  const done = sprintTasks.filter(t => t.status === 'done').length;
+  const inProgress = sprintTasks.filter(t => t.status === 'in_progress').length;
+  const pending = sprintTasks.filter(t => t.status === 'pending').length;
+  const pct = sprintTasks.length ? Math.round((done / sprintTasks.length) * 100) : 0;
+
+  // Get sections in order
+  const sections = [];
+  sprintTasks.forEach(t => { if (!sections.includes(t.section)) sections.push(t.section); });
+
+  let html = `
+    <div class="board-stats">
+      <div class="stat-card">
+        <div class="stat-value" style="color:${sprintColor}">${sprintTasks.length}</div>
+        <div class="stat-label">Total de Tarefas</div>
+        <div class="stat-bar"><div class="stat-bar-fill" style="width:100%;background:${sprintColor}"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color:#2ECC71">${done}</div>
+        <div class="stat-label">Concluídas</div>
+        <div class="stat-bar"><div class="stat-bar-fill" style="width:${pct}%;background:#2ECC71"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color:#F39C12">${inProgress}</div>
+        <div class="stat-label">Em Andamento</div>
+        <div class="stat-bar"><div class="stat-bar-fill" style="width:${sprintTasks.length ? Math.round((inProgress/sprintTasks.length)*100) : 0}%;background:#F39C12"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color:#8888aa">${pending}</div>
+        <div class="stat-label">Pendentes</div>
+        <div class="stat-bar"><div class="stat-bar-fill" style="width:${sprintTasks.length ? Math.round((pending/sprintTasks.length)*100) : 0}%;background:#8888aa"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color:${sprintColor}">${pct}%</div>
+        <div class="stat-label">Progresso Geral</div>
+        <div class="stat-bar"><div class="stat-bar-fill" style="width:${pct}%;background:${sprintColor}"></div></div>
+      </div>
+    </div>
+
+    <table class="board-table">
+      <thead>
+        <tr>
+          <th style="width:30px"></th>
+          <th style="min-width:250px">Tarefa</th>
+          <th style="width:120px">Status</th>
+          <th style="width:110px">Área</th>
+          <th style="width:100px">Responsável</th>
+          <th style="width:100px">Prazo</th>
+          <th style="width:140px">Dependências</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  sections.forEach(sec => {
+    const secTasks = sprintTasks.filter(t => t.section === sec);
+    const secDone = secTasks.filter(t => t.status === 'done').length;
+    const collapsed = collapsedBoardSections[sprintNum + ':' + sec];
+    const secColor = sprintColor;
+
+    html += `
+      <tr class="board-group-header" onclick="toggleBoardSection(${sprintNum},'${sec.replace(/'/g,"\\'")}')">
+        <td colspan="7" style="color:${secColor}; border-left: 3px solid ${secColor};">
+          <span style="margin-right:8px;">${collapsed ? '▶' : '▼'}</span>
+          ${sec}
+          <span style="font-weight:normal;color:#8888aa;font-size:11px;margin-left:8px;">${secDone}/${secTasks.length} concluídas</span>
+        </td>
+      </tr>
+    `;
+
+    if (collapsed) return;
+
+    secTasks.forEach((task, i) => {
+      const color = AREA_COLORS[task.area] || '#888';
+      const deps = task.dependsOn.map(id => {
+        const dt = tasks.find(t => t.id === id);
+        return `<span class="dep-tag" title="${dt ? dt.name : id}">${id}</span>`;
+      }).join(' ');
+
+      html += `
+        <tr>
+          <td style="color:#555;font-size:10px;text-align:center;">${task.id}</td>
+          <td>
+            <span class="task-name-cell" onclick="openEditTask('${task.id}')">${task.name}</span>
+            ${task.desc ? `<div class="desc-preview" title="${task.desc.replace(/"/g,'&quot;')}">${task.desc}</div>` : ''}
+          </td>
+          <td>
+            <span class="status-pill status-${task.status}" onclick="cycleStatus('${task.id}',${sprintNum})">
+              ${STATUS_LABELS[task.status]}
+            </span>
+          </td>
+          <td>
+            <span class="area-pill" style="background:${color}22;color:${color}">${task.area}</span>
+          </td>
+          <td>
+            <span class="owner-cell ${task.owner ? '' : 'empty'}" onclick="quickEditOwner('${task.id}',${sprintNum})">${task.owner || '+ Atribuir'}</span>
+          </td>
+          <td class="date-cell">D${task.start}${task.start !== task.end ? ' → D'+task.end : ''}</td>
+          <td><div class="dep-tags">${deps || '<span style="color:#555;font-size:11px;">—</span>'}</div></td>
+        </tr>
+      `;
+    });
+  });
+
+  html += '</tbody></table>';
+  container.innerHTML = html;
+}
+
+function toggleBoardSection(sprintNum, sec) {
+  const key = sprintNum + ':' + sec;
+  collapsedBoardSections[key] = !collapsedBoardSections[key];
+  renderBoard(sprintNum);
+}
+
+function cycleStatus(taskId, sprintNum) {
+  const t = tasks.find(x => x.id === taskId);
+  if (!t) return;
+  const order = ['pending','in_progress','done'];
+  const idx = order.indexOf(t.status);
+  t.status = order[(idx + 1) % order.length];
+  renderBoard(sprintNum);
+  updateBadges();
+  // Also update gantt progress
+  updateProgress();
+}
+
+function quickEditOwner(taskId, sprintNum) {
+  const t = tasks.find(x => x.id === taskId);
+  if (!t) return;
+  const name = prompt('Responsável:', t.owner || '');
+  if (name === null) return;
+  t.owner = name.trim();
+  renderBoard(sprintNum);
+}
+
+// ══════════════════════════════════════════
+//  GANTT TIMELINE
+// ══════════════════════════════════════════
+function getSections() {
+  const seen = [];
+  tasks.forEach(t => { if (!seen.includes(t.section)) seen.push(t.section); });
+  return seen;
+}
+
+function populateFilters() {
+  const sel = document.getElementById('filterArea');
+  const areas = [...new Set(tasks.map(t => t.area))];
+  sel.innerHTML = '<option value="">Todas as áreas</option>';
+  areas.forEach(a => { const o = document.createElement('option'); o.value = a; o.textContent = a; sel.appendChild(o); });
+}
+
+function getFilteredTasks() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const area = document.getElementById('filterArea').value;
+  const sprint = document.getElementById('filterSprint').value;
+  const status = document.getElementById('filterStatus').value;
+  return tasks.filter(t => {
+    if (search && !t.name.toLowerCase().includes(search) && !t.section.toLowerCase().includes(search)) return false;
+    if (area && t.area !== area) return false;
+    if (sprint && t.sprint !== +sprint) return false;
+    if (status && t.status !== status) return false;
+    return true;
+  });
+}
+
+function buildDayHeader() {
+  const dh = document.getElementById('dayHeader');
+  dh.innerHTML = '';
+  for (let d = 1; d <= TOTAL_DAYS; d++) {
+    const div = document.createElement('div');
+    div.className = 'day-col' + (d === 1 || d === 8 || d === 15 ? ' sprint-start' : '');
+    div.textContent = `${DAY_NAMES[(d-1)%7]} D${d}`;
+    dh.appendChild(div);
+  }
+}
+
+function renderGantt() {
+  const filtered = getFilteredTasks();
+  const container = document.getElementById('taskRows');
+  container.innerHTML = '';
+  const sections = getSections();
+
+  sections.forEach(sec => {
+    const secTasks = filtered.filter(t => t.section === sec);
+    if (secTasks.length === 0) return;
+    const sh = document.createElement('div');
+    sh.className = 'section-row';
+    const collapsed = collapsedSections[sec];
+    sh.innerHTML = `<span class="section-toggle">${collapsed ? '▶' : '▼'}</span><span>${sec} (${secTasks.length})</span>`;
+    sh.onclick = () => { collapsedSections[sec] = !collapsedSections[sec]; renderGantt(); };
+    container.appendChild(sh);
+    if (collapsed) return;
+
+    secTasks.forEach(task => {
+      const row = document.createElement('div');
+      row.className = 'task-row';
+      row.dataset.taskId = task.id;
+      const color = AREA_COLORS[task.area] || '#888';
+      const label = document.createElement('div');
+      label.className = 'task-label';
+      const sc = STATUS_COLORS[task.status] || '#888';
+      label.innerHTML = `<span class="status-dot" style="background:${sc}" title="${STATUS_LABELS[task.status]}"></span>${task.name}<br><span class="area-tag" style="background:${color}22;color:${color}">${task.area}</span>${task.owner ? `<span style="font-size:10px;color:#888;margin-left:6px;">${task.owner}</span>` : ''}`;
+      label.ondblclick = () => openEditTask(task.id);
+
+      const grid = document.createElement('div');
+      grid.className = 'task-grid';
+      grid.style.position = 'relative';
+      for (let d = 1; d <= TOTAL_DAYS; d++) {
+        const cell = document.createElement('div');
+        cell.className = 'grid-cell' + (d % 7 === 6 || d % 7 === 0 ? ' weekend' : '');
+        grid.appendChild(cell);
+      }
+
+      const leftPct = ((task.start - 1) / TOTAL_DAYS) * 100;
+      const widthPct = ((task.end - task.start + 1) / TOTAL_DAYS) * 100;
+      const bar = document.createElement('div');
+      bar.className = 'bar-container';
+      bar.style.left = leftPct + '%';
+      bar.style.width = widthPct + '%';
+      const opacity = task.status === 'done' ? '66' : task.status === 'in_progress' ? 'dd' : 'bb';
+      bar.style.background = `linear-gradient(90deg, ${color}${opacity}, ${color}88)`;
+      if (task.status === 'done') bar.style.opacity = '0.6';
+      bar.textContent = task.name.length > 30 ? task.name.slice(0,28)+'…' : task.name;
+
+      const hl = document.createElement('div'); hl.className = 'bar-handle left';
+      const hr = document.createElement('div'); hr.className = 'bar-handle right';
+      bar.appendChild(hl); bar.appendChild(hr);
+      setupDrag(bar, task, grid, 'move');
+      setupDrag(hl, task, grid, 'left');
+      setupDrag(hr, task, grid, 'right');
+
+      bar.addEventListener('mousemove', (e) => {
+        if (bar.classList.contains('dragging')) return;
+        const tt = document.getElementById('tooltip');
+        const deps = task.dependsOn.length ? task.dependsOn.map(id => { const t2 = tasks.find(x=>x.id===id); return t2 ? t2.name : id; }).join(', ') : 'Nenhuma';
+        tt.innerHTML = `<strong>${task.name}</strong><b>Área:</b> ${task.area}<br><b>Dias:</b> D${task.start} → D${task.end}<br><b>Sprint:</b> ${task.sprint} | <b>Status:</b> ${STATUS_LABELS[task.status]}<br>${task.owner ? `<b>Responsável:</b> ${task.owner}<br>` : ''}${task.desc}<div class="dep-line">⛓ Depende de: <span>${deps}</span></div>`;
+        tt.style.left = Math.min(e.clientX + 16, window.innerWidth - 300) + 'px';
+        tt.style.top = (e.clientY - 10) + 'px';
+        tt.classList.add('visible');
+      });
+      bar.addEventListener('mouseleave', () => { document.getElementById('tooltip').classList.remove('visible'); });
+      bar.addEventListener('dblclick', (e) => { e.stopPropagation(); openEditTask(task.id); });
+
+      grid.appendChild(bar);
+      row.appendChild(label);
+      row.appendChild(grid);
+      container.appendChild(row);
+    });
+  });
+
+  requestAnimationFrame(() => { drawArrows(); });
+  updateProgress();
+}
+
+function setupDrag(el, task, grid, mode) {
+  let startX, origStart, origEnd;
+  const onDown = (e) => {
+    if (mode !== 'move') e.stopPropagation();
+    e.preventDefault();
+    startX = e.clientX; origStart = task.start; origEnd = task.end;
+    const dayW = grid.offsetWidth / TOTAL_DAYS;
+    el.closest('.bar-container').classList.add('dragging');
+    const onMove = (ev) => {
+      const dDays = Math.round((ev.clientX - startX) / dayW);
+      if (mode === 'move') { const ns = Math.max(1, Math.min(TOTAL_DAYS-(origEnd-origStart), origStart+dDays)); task.start=ns; task.end=ns+(origEnd-origStart); }
+      else if (mode === 'left') { task.start = Math.max(1, Math.min(origEnd, origStart+dDays)); }
+      else { task.end = Math.max(origStart, Math.min(TOTAL_DAYS, origEnd+dDays)); }
+      const b = el.closest('.bar-container');
+      b.style.left = ((task.start-1)/TOTAL_DAYS*100)+'%';
+      b.style.width = ((task.end-task.start+1)/TOTAL_DAYS*100)+'%';
+    };
+    const onUp = () => { el.closest('.bar-container').classList.remove('dragging'); document.removeEventListener('mousemove',onMove); document.removeEventListener('mouseup',onUp); renderGantt(); };
+    document.addEventListener('mousemove',onMove); document.addEventListener('mouseup',onUp);
+  };
+  el.addEventListener('mousedown', onDown);
+}
+
+function drawArrows() {
+  const svg = document.getElementById('arrowSvg');
+  svg.innerHTML = '';
+  const wrap = document.querySelector('.task-area-wrap');
+  if (!wrap) return;
+  const wrapRect = wrap.getBoundingClientRect();
+  const defs = document.createElementNS('http://www.w3.org/2000/svg','defs');
+  defs.innerHTML = `<marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#E94560"/></marker>`;
+  svg.appendChild(defs);
+  const rowEls = {};
+  document.querySelectorAll('.task-row[data-task-id]').forEach(el => { rowEls[el.dataset.taskId] = el; });
+  tasks.forEach(task => {
+    const toRow = rowEls[task.id]; if (!toRow) return;
+    task.dependsOn.forEach(depId => {
+      const fromRow = rowEls[depId]; if (!fromRow) return;
+      const depTask = tasks.find(t => t.id === depId); if (!depTask) return;
+      const fg = fromRow.querySelector('.task-grid'), tg = toRow.querySelector('.task-grid');
+      if (!fg || !tg) return;
+      const fr = fg.getBoundingClientRect(), tr = tg.getBoundingClientRect(), gw = fr.width;
+      const fromX = (depTask.end/TOTAL_DAYS)*gw+(fr.left-wrapRect.left);
+      const toX = ((task.start-1)/TOTAL_DAYS)*gw+(tr.left-wrapRect.left);
+      const fromY = (fr.top-wrapRect.top)+fr.height/2;
+      const toY = (tr.top-wrapRect.top)+tr.height/2;
+      const co = Math.max(30, Math.min(Math.abs(toX-fromX)*0.4, 80));
+      let d = fromY===toY ? `M${fromX},${fromY} L${toX},${toY}` : `M${fromX},${fromY} C${fromX+co},${fromY} ${toX-co},${toY} ${toX},${toY}`;
+      const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+      path.setAttribute('d',d); path.setAttribute('stroke','#E94560'); path.setAttribute('stroke-width','1.5');
+      path.setAttribute('stroke-dasharray','5,3'); path.setAttribute('fill','none'); path.setAttribute('opacity','0.5');
+      path.setAttribute('marker-end','url(#arrow)'); svg.appendChild(path);
+    });
+  });
+  svg.style.width = wrap.scrollWidth+'px'; svg.style.height = wrap.scrollHeight+'px';
+}
+
+function updateProgress() {
+  const done = tasks.filter(t => t.status === 'done').length;
+  const pct = tasks.length ? Math.round((done/tasks.length)*100) : 0;
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressText').textContent = pct+'% ('+done+'/'+tasks.length+')';
+}
+
+// ══════════════════════════════════════════
+//  MODAL (shared)
+// ══════════════════════════════════════════
+function openEditTask(id) {
+  editingTaskId = id;
+  const t = tasks.find(x => x.id === id); if (!t) return;
+  document.getElementById('modalTitle').textContent = 'Editar — ' + t.id;
+  document.getElementById('editName').value = t.name;
+  document.getElementById('editArea').value = t.area;
+  document.getElementById('editStart').value = t.start;
+  document.getElementById('editEnd').value = t.end;
+  document.getElementById('editSprint').value = t.sprint;
+  document.getElementById('editStatus').value = t.status;
+  document.getElementById('editOwner').value = t.owner || '';
+  document.getElementById('editDesc').value = t.desc;
+  document.getElementById('editDeps').value = t.dependsOn.join(',');
+  document.getElementById('editSection').value = t.section;
+  document.getElementById('btnDelete').style.display = 'inline-block';
+  document.getElementById('modalOverlay').classList.add('active');
+}
+function openAddTask() {
+  editingTaskId = null;
+  document.getElementById('modalTitle').textContent = 'Nova Tarefa';
+  document.getElementById('editName').value = '';
+  document.getElementById('editArea').value = 'Estratégia';
+  document.getElementById('editStart').value = '1';
+  document.getElementById('editEnd').value = '2';
+  document.getElementById('editSprint').value = currentView.startsWith('sprint') ? currentView.replace('sprint','') : '1';
+  document.getElementById('editStatus').value = 'pending';
+  document.getElementById('editOwner').value = '';
+  document.getElementById('editDesc').value = '';
+  document.getElementById('editDeps').value = '';
+  document.getElementById('editSection').value = '';
+  document.getElementById('btnDelete').style.display = 'none';
+  document.getElementById('modalOverlay').classList.add('active');
+}
+function closeModal() { document.getElementById('modalOverlay').classList.remove('active'); }
+function saveTask() {
+  const name = document.getElementById('editName').value.trim();
+  if (!name) return alert('Nome é obrigatório');
+  const data = { name, area: document.getElementById('editArea').value, start: +document.getElementById('editStart').value, end: +document.getElementById('editEnd').value, sprint: +document.getElementById('editSprint').value, status: document.getElementById('editStatus').value, owner: document.getElementById('editOwner').value.trim(), desc: document.getElementById('editDesc').value.trim(), dependsOn: document.getElementById('editDeps').value.split(',').map(s=>s.trim()).filter(Boolean), section: document.getElementById('editSection').value.trim() || 'Sem Seção' };
+  if (editingTaskId) { Object.assign(tasks.find(x => x.id === editingTaskId), data); }
+  else { data.id = 'T' + String(Math.max(0,...tasks.map(t=>+t.id.replace('T','')))+1).padStart(3,'0'); tasks.push(data); }
+  closeModal(); populateFilters(); refreshCurrentView();
+}
+function deleteTask() {
+  if (!editingTaskId || !confirm('Excluir esta tarefa?')) return;
+  tasks = tasks.filter(t => t.id !== editingTaskId);
+  tasks.forEach(t => { t.dependsOn = t.dependsOn.filter(d => d !== editingTaskId); });
+  closeModal(); populateFilters(); refreshCurrentView();
+}
+
+function refreshCurrentView() {
+  if (currentView === 'gantt') renderGantt();
+  else renderBoard(+currentView.replace('sprint',''));
+  updateBadges();
+}
+
+// ══════════════════════════════════════════
+//  EXPAND / COLLAPSE / EXPORT / IMPORT
+// ══════════════════════════════════════════
+function expandAll() {
+  if (currentView === 'gantt') { getSections().forEach(s => collapsedSections[s] = false); renderGantt(); }
+  else { const sn = +currentView.replace('sprint',''); tasks.filter(t=>t.sprint===sn).forEach(t => { collapsedBoardSections[sn+':'+t.section]=false; }); renderBoard(sn); }
+}
+function collapseAll() {
+  if (currentView === 'gantt') { getSections().forEach(s => collapsedSections[s] = true); renderGantt(); }
+  else { const sn = +currentView.replace('sprint',''); tasks.filter(t=>t.sprint===sn).forEach(t => { collapsedBoardSections[sn+':'+t.section]=true; }); renderBoard(sn); }
+}
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(tasks,null,2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'webinar-timeline-data.json'; a.click();
+}
+function importJSON() { document.getElementById('fileInput').click(); }
+function handleImport(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = (ev) => { try { const d = JSON.parse(ev.target.result); if (Array.isArray(d)) { tasks=d; populateFilters(); refreshCurrentView(); alert('Importado! '+tasks.length+' tarefas.'); } else alert('Formato inválido.'); } catch(err) { alert('Erro: '+err.message); } };
+  r.readAsText(f); e.target.value = '';
+}
+
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+buildDayHeader();
+populateFilters();
+renderGantt();
+updateBadges();
+window.addEventListener('resize', () => { if (currentView === 'gantt') renderGantt(); });
+document.querySelector('.timeline-wrap').addEventListener('scroll', () => { requestAnimationFrame(drawArrows); });
+</script>
+</body>
+</html>
