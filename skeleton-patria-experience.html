@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SKELETON - Pátria Experience 2026</title>
+<style>
+  :root {
+    --bg: #0E1A12;
+    --bg-2: #14241A;
+    --bg-3: #1A2E22;
+    --text: #E8E3D9;
+    --text-muted: #A8AFA5;
+    --accent: #C04657;
+    --accent-2: #D46A35;
+    --green: #4A8B5E;
+    --border: #2A3D30;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    line-height: 1.55;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  .strip { background: var(--bg-2); padding: 60px 0; border-bottom: 1px solid var(--border); }
+  .strip.dark { background: var(--bg); }
+  .strip.darker { background: #08110B; }
+  .eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    font-weight: 700;
+  }
+  h1, h2, h3 { font-family: 'Montserrat', system-ui, sans-serif; font-weight: 800; line-height: 1.2; margin: 0 0 16px; }
+  h1 { font-size: 40px; text-transform: uppercase; }
+  h2 { font-size: 28px; }
+  h3 { font-size: 20px; }
+  p { margin: 0 0 14px; color: var(--text); }
+  .muted { color: var(--text-muted); }
+  .cta {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+    padding: 16px 32px;
+    border-radius: 4px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 15px;
+    border: none;
+    cursor: pointer;
+    margin-top: 16px;
+  }
+  .cta.secondary { background: transparent; border: 2px solid var(--accent); }
+  .cta.large { padding: 20px 40px; font-size: 17px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
+  .chip { background: var(--bg-3); border: 1px solid var(--border); padding: 6px 14px; border-radius: 999px; font-size: 13px; color: var(--text); }
+  .meta { color: var(--text-muted); font-size: 14px; margin-top: 18px; }
+  .logo-bar { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--border); margin-bottom: 40px; }
+  .logo-bar .logo { font-weight: 800; letter-spacing: 0.1em; }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; align-items: center; }
+  @media (max-width: 760px) { .hero { grid-template-columns: 1fr; } h1 { font-size: 30px; } }
+  .hero-img-placeholder {
+    background: linear-gradient(135deg, var(--bg-3), #1A0E10);
+    border: 1px dashed var(--border);
+    aspect-ratio: 1/1;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-muted); font-size: 13px; padding: 20px; text-align: center;
+  }
+
+  /* Generic placeholder */
+  .placeholder {
+    background: var(--bg-3);
+    border: 1px dashed var(--border);
+    padding: 30px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+    border-radius: 4px;
+  }
+
+  /* Cards */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  @media (max-width: 760px) {
+    .grid-3, .grid-2, .grid-4 { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--bg-3);
+    border: 1px solid var(--border);
+    padding: 24px;
+    border-radius: 6px;
+  }
+  .card .num {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    text-align: center; line-height: 28px;
+    font-weight: 800; font-size: 13px;
+    margin-bottom: 12px;
+  }
+  .card h3 { color: var(--text); font-size: 18px; }
+  .card p { font-size: 14px; color: var(--text-muted); margin: 0; }
+
+  /* Speakers */
+  .speakers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  @media (max-width: 980px) { .speakers { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 600px) { .speakers { grid-template-columns: repeat(2, 1fr); } }
+  .speaker-card {
+    background: var(--bg-3); border: 1px solid var(--border); border-radius: 6px;
+    padding: 14px; text-align: center;
+  }
+  .speaker-photo {
+    background: linear-gradient(180deg, #1A2E22, #0E1A12);
+    border: 1px dashed var(--border);
+    aspect-ratio: 3/4;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-muted); font-size: 11px; margin-bottom: 10px;
+    border-radius: 4px;
+  }
+  .speaker-card h4 { margin: 0 0 4px; font-size: 14px; }
+  .speaker-card p { margin: 0; font-size: 12px; color: var(--text-muted); }
+
+  .banner {
+    background: linear-gradient(90deg, var(--accent), #8B2D3A);
+    color: #fff;
+    padding: 18px 24px;
+    margin: 30px 0;
+    border-radius: 4px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.04em;
+  }
+
+  /* Audience list */
+  .audience-item {
+    display: flex; gap: 16px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .audience-item .check {
+    color: var(--green); font-size: 22px; flex-shrink: 0;
+  }
+  .audience-item h4 { margin: 0 0 6px; font-size: 16px; }
+  .audience-item p { margin: 0; font-size: 14px; color: var(--text-muted); }
+
+  /* Comparison table */
+  table { width: 100%; border-collapse: collapse; background: var(--bg-3); border-radius: 6px; overflow: hidden; }
+  th, td { padding: 16px; text-align: center; border-bottom: 1px solid var(--border); font-size: 14px; }
+  th { background: var(--bg-2); text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; }
+  td:first-child { text-align: left; color: var(--text-muted); }
+  .yes { color: var(--green); font-size: 18px; }
+  .no { color: var(--accent); font-size: 18px; }
+
+  /* Pricing */
+  .pricing { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 760px) { .pricing { grid-template-columns: 1fr; } }
+  .price-card {
+    background: var(--bg-3);
+    border: 2px solid var(--border);
+    padding: 30px;
+    border-radius: 8px;
+    position: relative;
+  }
+  .price-card.featured { border-color: var(--accent); }
+  .price-card .badge {
+    position: absolute; top: -12px; right: 20px;
+    background: var(--accent); color: #fff;
+    padding: 4px 14px; border-radius: 999px;
+    font-size: 11px; font-weight: 800; letter-spacing: 0.08em;
+  }
+  .price-card h3 { font-size: 16px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); }
+  .price-card .price { font-size: 36px; font-weight: 800; margin: 8px 0 4px; }
+  .price-card .price-old { color: var(--text-muted); text-decoration: line-through; font-size: 14px; }
+  .price-card ul { list-style: none; padding: 0; margin: 18px 0; }
+  .price-card ul li { padding: 6px 0; font-size: 14px; border-bottom: 1px dashed var(--border); }
+  .price-card ul li::before { content: "✓ "; color: var(--green); font-weight: 800; }
+
+  /* FAQ */
+  details {
+    background: var(--bg-3);
+    border: 1px solid var(--border);
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  details summary { font-weight: 700; outline: none; }
+  details[open] summary { color: var(--accent); margin-bottom: 12px; }
+  details p { font-size: 14px; color: var(--text-muted); margin: 0; }
+
+  /* Footer */
+  footer { padding: 30px 0; text-align: center; color: var(--text-muted); font-size: 12px; border-top: 1px solid var(--border); }
+
+  /* Tag dobra (debug) */
+  .dobra-tag {
+    background: rgba(192, 70, 87, 0.12);
+    color: var(--accent);
+    border: 1px dashed var(--accent);
+    display: inline-block;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    margin-bottom: 24px;
+    border-radius: 999px;
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="wrap">
+  <div class="logo-bar">
+    <div class="logo">PÁTRIA EXPERIENCE 2026</div>
+    <div class="muted" style="font-size:13px;">01 e 02 ago · Goiânia/GO</div>
+  </div>
+</div>
+
+<!-- DOBRA 1 - HERO -->
+<section class="strip dark">
+  <div class="wrap">
+    <span class="dobra-tag">DOBRA 1 · HERO</span>
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Encontro presencial · Produtores de soja, milho e pecuária</div>
+        <h1>Em 2 dias em Goiânia, saia com o plano de blindagem da sua safra 26/27</h1>
+        <p class="muted" style="font-size:18px;">Protegendo sua margem das crises políticas, da volatilidade do dólar e dos ciclos de preço que vão sacudir o agro nos próximos 18 meses.</p>
+        <div class="chips">
+          <span class="chip">+10 palestrantes de elite</span>
+          <span class="chip">Análises 100% independentes</span>
+          <span class="chip">Conteúdo 100% prático</span>
+          <span class="chip">Networking com a elite do agro</span>
+        </div>
+        <a href="#oferta" class="cta large">Garantir meu ingresso com desconto</a>
+        <div class="meta">01 e 02 de Agosto de 2026 · Goiânia/GO · Presencial</div>
+      </div>
+      <div class="hero-img-placeholder">[FOTO MATHEUS PEREIRA + CENA DE PALCO LOTADO — fundo com leve textura/rachuras vermelhas]</div>
+    </div>
+  </div>
+</section>
+
+<!-- DOBRA 2 - CATEGORIA -->
+<section class="strip">
+  <div class="wrap">
+    <span class="dobra-tag">DOBRA 2 · CATEGORIA</span>
+    <div class="grid-2">
+      <div style="display:grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap:10px;">
+        <div class="placeholder" style="aspect-ratio:1/1;">[FOTO 1 · palco lotado edição anterior]</div>
+        <div class="placeholder" style="aspect-ratio:1/1;">[FOTO 2 · networking de bastidor]</div>
+        <div class="placeholder" style="aspect-ratio:1/1;">[FOTO 3 · plateia atenta]</div>
+        <div class="placeholder" style="aspect-ratio:1/1;">[FOTO 4 · autoridade no palco]</div>
+      </div>
+      <div>
+        <div class="eyebrow">Sobre o evento</div>
+        <h2>A maior concentração de inteligência independente do agro brasileiro.</h2>
+        <p>O produtor está sufocado pelo excesso de informação ruim. Cooperativa fala uma coisa, banco fala outra, grupo de WhatsApp fala outra — e no final, decisão de comercialização vira no achômetro.</p>
+        <p>Em 2 dias presenciais em Goiânia, a gente desliga o ruído. Reúne os maiores especialistas independentes do Brasil — gente que não vende insumo, não vende semente, não tem comissão de banco — e entrega a leitura real do que está por vir na 26/27.</p>
+        <p class="muted">Por 2 dias, a inteligência que normalmente fica reservada pra carteira VIP da Pátria vai estar aberta pra você.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DOBRA 3 - MELHORES MOMENTOS -->
+<section class="strip dark">
+  <div class="wrap" style="text-align:center;">
+    <span class="dobra-tag">DOBRA 3 · MELHORES MOMENTOS</span>
+    <h2>Melhores momentos da última edição 👇</h2>
+    <p class="muted">O que aconteceu quando reunimos 10+ analistas independentes e centenas de produtores numa sala só.</p>
+    <div class="placeholder" style="aspect-ratio:16/9; margin-top:24px;">[VÍDEO PRINCIPAL · 60–90s · highlights + depoimentos curtos]</div>
+    <div class="grid-3" style="margin-top:20px;">
+      <div class="placeholder" style="aspect-ratio:4/3;">[FOTO 1]</div>
+      <div class="placeholder" style="aspect-ratio:4/3;">[FOTO 2]</div>
+      <div class="placeholder" style="aspect-ratio:4/3;">[FOTO 3]</div>
+    </div>
+  </div>
+</section>
+
+<!-- DOBRA 4 - COMO VAI SER -->
+<section class="strip">
+  <div class="wrap">
+    <span class="dobra-tag">DOBRA 4 · COMO VAI SER</span>
+    <div class="eyebrow">Sobre o evento</div>
+    <h2>Como vai ser o Pátria Experience 2026?</h2>
+    <p class="muted" style="max-width:720px;">Nos dias 01 e 02 de Agosto, em Goiânia, vamos construir junto com você o cenário e o plano comercial da safra 26/27 — da soja ao milho, do fertilizante ao boi gordo, do dólar à política. Sem economês, sem rodeio, sem narrativa de banco.</p>
+    <div class="grid-3" style="margin-top:30px;">
+      <div class="card"><span class="num">1</span><h3>Visão apurada de mercado para 26/27</h3><p>Soja, milho, fertilizantes, dólar, política e pecuária. Os cenários reais que vão definir o lucro — ou o prejuízo — da próxima safra.</p></div>
+      <div class="card"><span class="num">2</span><h3>Análises 100% independentes</h3><p>Sem ninguém empurrando insumo, semente ou contrato. Só análise crua, feita por quem vive de acertar a leitura.</p></div>
+      <div class="card"><span class="num">3</span><h3>+10 especialistas de elite</h3><p>Os maiores nomes do Brasil em soja, milho e fertilizantes em um único palco — algo que não existe em outro evento do agro.</p></div>
+      <div class="card"><span class="num">4</span><h3>Debates com autoridades políticas</h3><p>Política, eleição e geopolítica viraram variável de comercialização. Você precisa estar na sala onde isso é debatido.</p></div>
+      <div class="card"><span class="num">5</span><h3>Networking com a elite</h3><p>Dois dias trocando figurinha com produtores de todo o Brasil, gestores de grandes grupos e os próprios analistas.</p></div>
+      <div class="card"><span class="num">6</span><h3>Conteúdo 100% prático</h3><p>Cada bloco termina com um "o que fazer com isso na sua fazenda" — números, faixas, gatilhos, janelas de venda.</p></div>
+    </div>
+    <div style="text-align:center; margin-top:30px;">
+      <a href="#oferta" class="cta">Garantir meu ingresso agora</a>
+    </div>
+  </div>
+</section>
+
+<!-- DOBRA 5 - PALESTRANTES -->
+<section class="strip dark">
+  <div class="wrap">
+    <span class="dobra-tag">DOBRA 5 · PALESTRANTES</span>
+    <div class="eyebrow">Palestrantes</div>
+    <h2>+10 especialistas de elite. Em uma sala. Em 2 dias.</h2>
+    <p class="muted">Análise de mercado de verdade só funciona quando vem de quem não tem segunda agenda. Esses são os nomes que estão construindo o cenário 26/27 com a Pátria.</p>
+    <div class="speakers" style="margin-top:30px;">
+      <div class="speaker-card"><div class="speaker-photo">[FOTO]</div><h4>Matheus Pereira</h4><p>Fundador da Pátria · Chicago/GO</p></div>
+      <div class="speaker-card"><div class="speaker-photo">[FOTO]</div><h4>Cristiano Palavro</h4><p>Eng. Agrônomo (USP) · 1º Consultor CVM em agro</p></div>
+      <div class="speaker-card"><div class="speaker-photo">[FOTO]</div><h4>João Vitor Aguiar</h4><p>Soja · Mercado internacional</p></div>
+      <div class="speaker-card"><div class="speaker-photo">[FOTO]</div><h4>Ronaty Makuko</h4><p>Pecuária · ANCORD</p></div>
+      <div class="speaker-card"><div class="speaker-photo">[FOTO]</div><h4>João Teodoro</h4><p>Milho · Logística de grãos</p></div>
+      <div class="speaker-card"><div class="speaker-photo">[FOTO]</div><h4>Pedro Vasconcelos</h4><p>Fertilizantes · Política de insumos</p></div>
+      <div class="speaker-card"><div class="speaker-photo">[FOTO]</div><h4>Vinicius Ferreira</h4><p>Dólar · Macroeconomia</p></div>
+      <div class="speaker-card"><div class="speaker-photo">[FOTO]</div><h4>Ikanuza Pimentel</h4><p>Comercialização · Derivativos</p></div>
+      <div class="speaker-card"><div class="speaker-photo">[FOTO]</div><h4>Tulio Gonçalo</h4><p>Fundador Grow Experience</p></div>
+      <div class="speaker-card"><div class="speaker-photo">[FOTO]</div><h4>Luis Vila</h4><p>Convidado especial</p></div>
+    </div>
+    <div class="banner">EM BREVE · Mais palestrantes de elite e autoridades políticas serão anunciados</div>
+  </div>
+</section>
+
+<!-- DOBRA 6 - PARA QUEM É -->
+<section class="strip">
+  <div class="wrap">
+    <span class="dobra-tag">DOBRA 6 · PARA QUEM É</span>
+    <div class="eyebrow">Público</div>
+    <h2>Para quem é o Pátria Experience?</h2>
+    <p class="muted" style="max-width:720px;">Esse evento é pra você se você se identifica com pelo menos uma dessas situações:</p>
+
+    <div class="grid-2" style="margin-top:30px; gap:14px 40px;">
+      <div class="audience-item"><span class="check">✓</span><div><h4>Produtor com a margem apertando safra após safra</h4><p>Trabalha mais, investe mais, e no fim sobra menos. A 25/26 já mostrou: produzir mais não é lucrar mais.</p></div></div>
+      <div class="audience-item"><span class="check">✓</span><div><h4>Gestor que ainda não definiu a estratégia da 26/27</h4><p>Não sabe se trava preço agora, se espera o dólar, se faz barter, se segura estoque. Sai do evento com o checklist resolvido.</p></div></div>
+      <div class="audience-item"><span class="check">✓</span><div><h4>Cansado de ser "tomador de preço"</h4><p>Quer sair da posição de quem reage e passar pra quem se antecipa — com dado, com fundamento, com plano.</p></div></div>
+      <div class="audience-item"><span class="check">✓</span><div><h4>Empresário que entende que política virou variável</h4><p>Quer estar na sala onde isso é debatido com autoridades, e não só assistir a notícia depois.</p></div></div>
+      <div class="audience-item"><span class="check">✓</span><div><h4>Gestor de grandes grupos buscando inteligência de elite</h4><p>Vai encontrar pares no mesmo nível, analistas independentes e contatos que valem mais que o ingresso.</p></div></div>
+      <div class="audience-item"><span class="check">✓</span><div><h4>Pecuarista que quer travar @ com fundamento</h4><p>Sem palpite, sem boi na sombra. Estratégia que protege a operação independente do humor do mercado.</p></div></div>
+    </div>
+
+    <div style="text-align:center; margin-top:40px;">
+      <a href="#oferta" class="cta">Garantir meu ingresso agora</a>
+    </div>
+  </div>
+</section>
+
+<!-- DOBRA 7 - DEPOIMENTOS -->
+<section class="strip dark">
+  <div class="wrap" style="text-align:center;">
+    <span class="dobra-tag">DOBRA 7 · DEPOIMENTOS</span>
+    <div class="eyebrow">Prova social</div>
+    <h2>Depoimentos</h2>
+    <p class="muted">Quem já esteve em uma sala com a Pátria, fala assim:</p>
+    <div class="grid-4" style="margin-top:30px;">
+      <div class="placeholder" style="aspect-ratio:9/16;">[VÍDEO 1]<br><span style="font-size:11px;">Produtor · Soja · GO</span></div>
+      <div class="placeholder" style="aspect-ratio:9/16;">[VÍDEO 2]<br><span style="font-size:11px;">Produtor · Milho · MT</span></div>
+      <div class="placeholder" style="aspect-ratio:9/16;">[VÍDEO 3]<br><span style="font-size:11px;">Pecuarista · MS</span></div>
+      <div class="placeholder" style="aspect-ratio:9/16;">[VÍDEO 4]<br><span style="font-size:11px;">Gestor · BA</span></div>
+    </div>
+    <div class="banner" style="margin-top:30px; background:transparent; border:1px solid var(--border); color:var(--text);">
+      "A inteligência que coloca mais dinheiro no bolso do produtor rural."
+    </div>
+  </div>
+</section>
+
+<!-- DOBRA 8 - COMPARATIVO -->
+<section class="strip">
+  <div class="wrap">
+    <span class="dobra-tag">DOBRA 8 · COMPARATIVO DE INGRESSOS</span>
+    <div class="eyebrow">Ingressos</div>
+    <h2>Qual ingresso você vai escolher?</h2>
+    <table style="margin-top:20px;">
+      <thead>
+        <tr><th></th><th>Ingresso Normal</th><th>Ingresso VIP</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Acesso aos 2 dias do evento</td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td></tr>
+        <tr><td>Kit de participante</td><td>Padrão</td><td>VIP exclusivo</td></tr>
+        <tr><td>Almoço incluso nos 2 dias</td><td><span class="no">✗</span></td><td><span class="yes">✓</span></td></tr>
+        <tr><td>Ambiente VIP de networking com palestrantes</td><td><span class="no">✗</span></td><td><span class="yes">✓</span></td></tr>
+        <tr><td>Sessão exclusiva de Q&amp;A</td><td><span class="no">✗</span></td><td><span class="yes">✓</span></td></tr>
+        <tr><td>Entrada antecipada</td><td><span class="no">✗</span></td><td><span class="yes">✓</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- DOBRA 9 - OFERTA -->
+<section class="strip darker" id="oferta">
+  <div class="wrap">
+    <span class="dobra-tag">DOBRA 9 · OFERTA</span>
+    <div class="eyebrow">Oferta</div>
+    <h2>Garanta seu ingresso com desconto</h2>
+    <p class="muted">Os ingressos com desconto são limitados. Quem se posiciona antes, paga menos — em mercado é assim, aqui também.</p>
+    <div class="pricing" style="margin-top:30px;">
+      <div class="price-card">
+        <h3>Ingresso Normal</h3>
+        <div class="price-old">De R$ 1.497</div>
+        <div class="price">R$ 997,00</div>
+        <p class="muted" style="font-size:13px;">em até 12x no cartão</p>
+        <ul>
+          <li>Acesso aos 2 dias do evento</li>
+          <li>Kit Padrão</li>
+          <li>Networking aberto</li>
+        </ul>
+        <a href="#" class="cta secondary" style="width:100%; text-align:center;">Garantir Normal</a>
+      </div>
+      <div class="price-card featured">
+        <span class="badge">Mais Escolhido</span>
+        <h3>Ingresso VIP</h3>
+        <div class="price-old">De R$ 2.997</div>
+        <div class="price">R$ 1.997,00</div>
+        <p class="muted" style="font-size:13px;">em até 12x no cartão</p>
+        <ul>
+          <li>Tudo do Normal</li>
+          <li>Ambiente VIP de networking com os palestrantes</li>
+          <li>Almoço nos 2 dias</li>
+          <li>Sessão exclusiva de Q&amp;A</li>
+          <li>Entrada antecipada</li>
+          <li>Kit VIP exclusivo</li>
+        </ul>
+        <a href="#" class="cta" style="width:100%; text-align:center;">Garantir VIP</a>
+      </div>
+    </div>
+    <p class="muted" style="text-align:center; margin-top:20px; font-size:13px;">Limite físico do salão: 500 lugares · Ingressos VIP limitados a 100 unidades.</p>
+  </div>
+</section>
+
+<!-- DOBRA 10 - FAQ -->
+<section class="strip">
+  <div class="wrap">
+    <span class="dobra-tag">DOBRA 10 · FAQ</span>
+    <div class="grid-2" style="grid-template-columns:1.4fr 1fr;">
+      <div>
+        <h2>Perguntas Frequentes</h2>
+        <details><summary>O que é o Pátria Experience?</summary><p>Encontro presencial anual da Pátria. Em 2 dias, reunimos os maiores especialistas independentes do Brasil em soja, milho, fertilizantes, dólar, política e pecuária para entregar a leitura real do cenário 26/27 e o plano de comercialização da sua operação.</p></details>
+        <details><summary>Quando e onde será?</summary><p>01 e 02 de Agosto de 2026, em Goiânia/GO. Endereço completo enviado por e-mail e WhatsApp após a confirmação do ingresso.</p></details>
+        <details><summary>Preciso de experiência prévia em mercado financeiro ou hedge?</summary><p>Zero. O conteúdo é traduzido em linguagem de fazenda. Sem economês, sem termos de banco.</p></details>
+        <details><summary>Serve para quem só planta milho ou só faz pecuária?</summary><p>Serve. O evento aborda soja, milho (verão e safrinha), fertilizantes, dólar, política e pecuária.</p></details>
+        <details><summary>Qual a diferença entre Normal e VIP?</summary><p>O Normal te dá acesso aos 2 dias de palestras e debates. O VIP inclui networking direto com os palestrantes, almoço nos 2 dias, Q&amp;A exclusivo, entrada antecipada e kit VIP.</p></details>
+        <details><summary>O evento será gravado?</summary><p>Não. O Pátria Experience é experiência presencial. Análises sensíveis sobre cenário 26/27, política e estratégia de comercialização ficam exclusivamente para quem está na sala.</p></details>
+        <details><summary>Tem desconto para grupos?</summary><p>Sim. A partir de 5 ingressos, fale com nosso time pelo WhatsApp.</p></details>
+      </div>
+      <div>
+        <div class="card">
+          <h3>Ainda tem dúvidas?</h3>
+          <p>Fale com o nosso time pelo WhatsApp. A gente responde rápido — e ajuda você a escolher o ingresso certo pra sua operação.</p>
+          <a href="#" class="cta secondary" style="margin-top:14px;">Falar no WhatsApp 💬</a>
+          <p class="muted" style="font-size:12px; margin-top:18px;">contato@patriaagronegocios.com.br<br>(XX) XXXX-XXXX</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DOBRA 11 - LOCAL -->
+<section class="strip dark">
+  <div class="wrap">
+    <span class="dobra-tag">DOBRA 11 · LOCAL</span>
+    <div class="grid-2">
+      <div>
+        <div class="eyebrow">Onde e quando</div>
+        <h2>Pátria Experience 2026</h2>
+        <p><strong>01 e 02 de Agosto de 2026</strong></p>
+        <p>Goiânia / GO</p>
+        <p class="muted">[Endereço completo do centro de eventos]</p>
+        <a href="#oferta" class="cta">Garantir meu ingresso agora</a>
+      </div>
+      <div class="placeholder" style="aspect-ratio:4/3;">[MAPA EMBEDADO · GOOGLE MAPS]</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  © 2026 Pátria Agronegócios · Todos os direitos reservados · Termos · Privacidade
+</footer>
+
+</body>
+</html>
